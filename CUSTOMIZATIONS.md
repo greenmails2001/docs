@@ -78,6 +78,7 @@ the 141-commit gap. Each MUST be re-verified after merge. Wrap edits with
 | `core/page/services/page.service.ts` | Page permission enforcement path. |
 | `app.module.ts`, `core.module.ts`, `core/page/page.module.ts`, `integrations/audit/audit.module.ts` | Wire net-new modules into the app; if reverted, Category-1 modules silently unload. |
 | `apps/client/src/ee/hooks/use-feature.ts` | Client-side feature gating (shows/hides DIY UI). |
+| `apps/server/src/database/services/migration.service.ts` | `allowUnorderedMigrations: true` — HBC migrations (20260330/20260331) sort after some newer upstream ones; without this the server fails fast on any upstream upgrade. |
 | `apps/client/src/ee/ai/components/mcp-settings.tsx` | MCP settings UI gate. |
 
 ### Auth / SSO (LDAP + OIDC integration)

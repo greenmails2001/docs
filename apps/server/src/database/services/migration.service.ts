@@ -14,6 +14,12 @@ export class MigrationService {
   async migrateToLatest(): Promise<void> {
     const migrator = new Migrator({
       db: this.db,
+      // N9-CUSTOM: HBC migrations (20260330 page-attributes, 20260331 page-clones)
+      // were applied at v0.70.3 with timestamps that sort AFTER some upstream
+      // migrations added later in v0.95 (e.g. 20260326 user-sessions,
+      // 20260329 add-new-indexes). Allow those out-of-order upstream migrations
+      // to run instead of failing fast. Safe: they are additive and independent.
+      allowUnorderedMigrations: true,
       provider: new FileMigrationProvider({
         fs,
         path,
