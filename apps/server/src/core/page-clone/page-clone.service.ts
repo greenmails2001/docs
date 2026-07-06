@@ -41,6 +41,10 @@ export class PageCloneService {
       targetSpaceId = dto.spaceId;
     }
 
+    // N9-CUSTOM: a clone creates a page in targetSpaceId, so the caller must
+    // have write access to that space (viewing the source is not enough).
+    await this.pageAccessService.validateCanEditSpace(targetSpaceId, user);
+
     // Validate target parent exists (if specified)
     if (dto.parentPageId) {
       const parentPage = await this.pageRepo.findById(dto.parentPageId, { includeContent: false });

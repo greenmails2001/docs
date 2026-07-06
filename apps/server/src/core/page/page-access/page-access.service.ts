@@ -40,6 +40,19 @@ export class PageAccessService {
   }
 
   /**
+   * N9-CUSTOM: validate the user can create/edit pages in a given space
+   * (space-level write gate, independent of any specific page).
+   */
+  async validateCanEditSpace(spaceId: string, user: User): Promise<void> {
+    const ability = await this.spaceAbility.createForUser(user, spaceId);
+    if (ability.cannot(SpaceCaslAction.Edit, SpaceCaslSubject.Page)) {
+      throw new ForbiddenException(
+        'You do not have edit permission on the target space',
+      );
+    }
+  }
+
+  /**
    * Validate user can view page AND return effective canEdit permission.
    * Combines access check + edit permission in a single query pass.
    */

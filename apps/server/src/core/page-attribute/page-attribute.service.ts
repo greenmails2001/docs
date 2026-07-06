@@ -182,13 +182,39 @@ export class PageAttributeService {
 
   async searchPages(
     dto: SearchPageAttributesDto,
+    user: User,
     workspaceId: string,
   ): Promise<PageAttribute[]> {
-    return this.pageAttributeRepo.searchByAttribute(
+    const attributes = await this.pageAttributeRepo.searchByAttribute(
       workspaceId,
       dto.name,
       dto.value,
     );
+
+    // N9-CUSTOM: filter to attributes on pages the caller can view — the raw
+    // search is workspace-wide and would otherwise leak restricted-space data.
+    const viewable = new Map<string, boolean>();
+    const result: PageAttribute[] = [];
+    for (const attr of attributes) {
+      let canView = viewable.get(attr.pageId);
+      if (canView === undefined) {
+        canView = false;
+        const page = await this.pageRepo.findById(attr.pageId, {
+          includeContent: false,
+        });
+        if (page && page.workspaceId === workspaceId) {
+          try {
+            await this.pageAccessService.validateCanView(page, user);
+            canView = true;
+          } catch {
+            canView = false;
+          }
+        }
+        viewable.set(attr.pageId, canView);
+      }
+      if (canView) result.push(attr);
+    }
+    return result;
   }
 
   async getRelationGraph(
@@ -221,6 +247,16 @@ export class PageAttributeService {
 
       const page = id === pageId ? startPage : await this.pageRepo.findById(id, { includeContent: false });
       if (!page || page.workspaceId !== workspaceId) continue;
+
+      // N9-CUSTOM: enforce per-node view access. Skip inaccessible pages so we
+      // neither expose their metadata nor traverse their relations.
+      if (id !== pageId) {
+        try {
+          await this.pageAccessService.validateCanView(page, user);
+        } catch {
+          continue;
+        }
+      }
 
       nodes.set(id, {
         id,
@@ -266,9 +302,11 @@ export class PageAttributeService {
       }
     }
 
-    // Deduplicate edges
+    // Deduplicate edges + drop any edge touching an inaccessible page
+    // (N9-CUSTOM: source/target must both be present in the authorized node set).
     const edgeSet = new Set<string>();
     const uniqueEdges = edges.filter((e) => {
+      if (!nodes.has(e.source) || !nodes.has(e.target)) return false;
       const key = `${e.source}->${e.target}:${e.label}`;
       if (edgeSet.has(key)) return false;
       edgeSet.add(key);

@@ -75,9 +75,10 @@ export class PageAttributeController {
   @Post('search')
   async search(
     @Body() dto: SearchPageAttributesDto,
+    @AuthUser() user: User,
     @AuthWorkspace() workspace: Workspace,
   ) {
-    return this.pageAttributeService.searchPages(dto, workspace.id);
+    return this.pageAttributeService.searchPages(dto, user, workspace.id);
   }
 
   @HttpCode(HttpStatus.OK)
