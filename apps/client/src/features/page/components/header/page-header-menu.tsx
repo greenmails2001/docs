@@ -67,6 +67,8 @@ export default function PageHeaderMenu({ readOnly }: PageHeaderMenuProps) {
   const { t } = useTranslation();
   const commentsTriggerProps = useAsideTriggerProps("comments");
   const tocTriggerProps = useAsideTriggerProps("toc");
+  // N9-CUSTOM: attributes aside trigger (v0.95 uses trigger-props hook, not toggleAside).
+  const attributesTriggerProps = useAsideTriggerProps("attributes");
   const { pageSlug } = useParams();
   const { data: page } = usePageQuery({
     pageId: extractPageSlugId(pageSlug),
@@ -134,7 +136,8 @@ export default function PageHeaderMenu({ readOnly }: PageHeaderMenuProps) {
         <ActionIcon
           variant="subtle"
           color="dark"
-          onClick={() => toggleAside("attributes")}
+          aria-label={t("Attributes")}
+          {...attributesTriggerProps}
         >
           <IconTag size={20} stroke={2} />
         </ActionIcon>

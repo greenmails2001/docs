@@ -89,7 +89,7 @@ export default function AttributePanel({ pageId, readOnly }: AttributePanelProps
         ) : null}
       </Group>
 
-      <Collapse in={expanded}>
+      <Collapse expanded={expanded}>
         <Stack gap={4} mt="xs">
           {attributes?.map((attr: IPageAttribute) => (
             <AttributeRow

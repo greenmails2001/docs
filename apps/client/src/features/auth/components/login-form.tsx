@@ -123,7 +123,7 @@ export function LoginForm() {
                   fullWidth
                   mb="md"
                   value={loginMode}
-                  onChange={setLoginMode}
+                  onChange={(value) => setLoginMode(value)}
                   data={[
                     { label: "LDAP", value: "ldap" },
                     { label: "Email", value: "email" },
