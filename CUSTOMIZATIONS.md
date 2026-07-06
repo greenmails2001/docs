@@ -123,10 +123,15 @@ preserving DIY. One customization was intentionally dropped to avoid a risky
 780-line merge and must be re-applied later (NOT DIY-enterprise-critical):
 
 - `apps/client/src/features/page/tree/components/space-tree.tsx` — took upstream
-  version wholesale. Lost: (1) HBC custom file-type node icons (cosmetic),
-  (2) the "Copy to space" context-menu entry that triggers page-clone. Page-clone
-  backend + `features/page/components/copy-page-modal.tsx` still exist; only the
-  tree-menu shortcut is absent. Re-add the menu item wired to CopyPageModal.
+  version wholesale during rebase. Two consequences:
+  - ✅ **RE-APPLIED (commit 250ad44e):** dynamic folder open/close + file-type
+    node icons, now in `space-tree-row.tsx::NodeIcon` (v0.95 moved the node
+    renderer there). Container nodes = animated folder; leaf notes = file-type
+    icon; leaf categories keep explicit 📁 emoji (emoji overrides NodeIcon).
+    See memory `feedback_fork_upstream_preserve_tree_icons`.
+  - ⏳ Still deferred: the "Copy to space" context-menu entry that triggers
+    page-clone. Page-clone backend + `copy-page-modal.tsx` still exist; only the
+    tree-menu shortcut is absent. Re-add the menu item wired to CopyPageModal.
 
 ## Post-merge DIY verification gate
 
