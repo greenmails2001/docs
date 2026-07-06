@@ -6,7 +6,14 @@ import { ActionIcon, rem } from "@mantine/core";
 import {
   IconChevronDown,
   IconChevronRight,
+  IconFileCode,
   IconFileDescription,
+  IconFileSpreadsheet,
+  IconFileText,
+  IconFolderFilled,
+  IconFolderOpen,
+  IconMarkdown,
+  IconPhoto,
   IconPlus,
   IconPointFilled,
   IconTable,
@@ -33,6 +40,64 @@ import type { RenderRowProps } from "./doc-tree";
 import { NodeMenu } from "./space-tree-node-menu";
 import classes from "@/features/page/tree/styles/tree.module.css";
 import { updateTreeNodeIcon } from "@/features/page/tree/utils/utils.ts";
+
+// N9-CUSTOM: dynamic tree icon — folder that opens/closes with the expand state
+// for container nodes, and a file-type icon by extension for leaf notes. Restores
+// the pre-v0.95 HBC behavior that was lost when space-tree took the upstream
+// version during the v0.95 upgrade. Only applies when a page has no explicit emoji.
+function NodeIcon({
+  name,
+  hasChildren,
+  isOpen,
+}: {
+  name: string;
+  hasChildren: boolean;
+  isOpen: boolean;
+}) {
+  const sz = 18;
+  if (hasChildren) {
+    return isOpen ? (
+      <IconFolderOpen size={sz} color="var(--mantine-color-yellow-6)" />
+    ) : (
+      <IconFolderFilled size={sz} color="var(--mantine-color-yellow-6)" />
+    );
+  }
+  const dot = (name || "").lastIndexOf(".");
+  const ext =
+    dot > 0 && dot < name.length - 1 ? name.slice(dot + 1).toLowerCase() : "";
+  switch (ext) {
+    case "md":
+      return <IconMarkdown size={sz} color="var(--mantine-color-blue-5)" />;
+    case "html":
+    case "htm":
+      return <IconFileCode size={sz} color="var(--mantine-color-orange-5)" />;
+    case "csv":
+    case "xlsx":
+    case "xls":
+      return (
+        <IconFileSpreadsheet size={sz} color="var(--mantine-color-green-6)" />
+      );
+    case "png":
+    case "jpg":
+    case "jpeg":
+    case "gif":
+    case "svg":
+      return <IconPhoto size={sz} color="var(--mantine-color-pink-5)" />;
+    case "py":
+    case "js":
+    case "ts":
+    case "sh":
+    case "sql":
+      return <IconFileCode size={sz} color="var(--mantine-color-violet-5)" />;
+    case "docx":
+    case "doc":
+      return <IconFileText size={sz} color="var(--mantine-color-blue-7)" />;
+    default:
+      return (
+        <IconFileDescription size={sz} color="var(--mantine-color-gray-5)" />
+      );
+  }
+}
 
 type SpaceTreeRowProps = RenderRowProps<SpaceTreeNode> & {
   readOnly: boolean;
@@ -168,7 +233,11 @@ export function SpaceTreeRow({
             ) : node.isBase ? (
               <IconTable size={18} />
             ) : (
-              <IconFileDescription size="18" />
+              <NodeIcon
+                name={node.name}
+                hasChildren={hasChildren}
+                isOpen={isOpen}
+              />
             )
           }
           readOnly={!canEdit}
