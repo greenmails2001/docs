@@ -1,6 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { EnvironmentService } from './environment.service';
+import { Feature } from '../../common/features';
+
+const HBC_UNLOCKED_FEATURES = new Set<string>([
+  Feature.PAGE_PERMISSIONS,
+  Feature.API_KEYS,
+  Feature.MCP,
+]);
 
 @Injectable()
 export class LicenseCheckService {
@@ -27,6 +34,10 @@ export class LicenseCheckService {
   }
 
   hasFeature(licenseKey: string, feature: string, plan?: string): boolean {
+    if (HBC_UNLOCKED_FEATURES.has(feature)) {
+      return true;
+    }
+
     if (this.environmentService.isCloud()) {
       try {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -63,17 +74,19 @@ export class LicenseCheckService {
   }
 
   resolveFeatures(licenseKey: string, plan: string): string[] {
+    const hbcFeatures = [...HBC_UNLOCKED_FEATURES];
+
     if (this.environmentService.isCloud()) {
       try {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const { getFeaturesForCloudPlan } = require('../../ee/licence/feature-registry');
-        return [...getFeaturesForCloudPlan(plan)];
+        return [...new Set([...getFeaturesForCloudPlan(plan), ...hbcFeatures])];
       } catch {
-        return [];
+        return hbcFeatures;
       }
     }
 
-    return this.getFeatures(licenseKey);
+    return [...new Set([...this.getFeatures(licenseKey), ...hbcFeatures])];
   }
 
   resolveTier(licenseKey: string, plan: string): string {
