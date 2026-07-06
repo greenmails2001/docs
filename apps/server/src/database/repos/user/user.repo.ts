@@ -82,6 +82,27 @@ export class UserRepo {
       .executeTakeFirst();
   }
 
+  async findByLdapUsername(
+    username: string,
+    workspaceId: string,
+    opts?: {
+      trx?: KyselyTransaction;
+    },
+  ): Promise<User> {
+    const db = dbOrTx(this.db, opts?.trx);
+    return db
+      .selectFrom('users')
+      .select(this.baseFields)
+      .where(
+        sql`LOWER(settings #>> '{identity,ldap,username}')`,
+        '=',
+        sql`LOWER(${username})`,
+      )
+      .where('workspaceId', '=', workspaceId)
+      .where('deletedAt', 'is', null)
+      .executeTakeFirst();
+  }
+
   async updateUser(
     updatableUser: UpdatableUser,
     userId: string,

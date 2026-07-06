@@ -14,6 +14,7 @@ import {
   IconPrinter,
   IconStar,
   IconStarFilled,
+  IconTag,
   IconTrash,
   IconWifiOff,
 } from "@tabler/icons-react";
@@ -128,6 +129,16 @@ export default function PageHeaderMenu({ readOnly }: PageHeaderMenuProps) {
           </ActionIcon>
         </Tooltip>
       )}
+
+      <Tooltip label={t("Attributes")} openDelay={250} withArrow>
+        <ActionIcon
+          variant="subtle"
+          color="dark"
+          onClick={() => toggleAside("attributes")}
+        >
+          <IconTag size={20} stroke={2} />
+        </ActionIcon>
+      </Tooltip>
 
       <PageActionMenu readOnly={readOnly} />
     </>

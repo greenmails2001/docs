@@ -19,6 +19,8 @@ import {
   deleteWorkspaceMember,
   deactivateWorkspaceMember,
   activateWorkspaceMember,
+  searchLdapDirectory,
+  provisionLdapMembers,
 } from "@/features/workspace/services/workspace-service";
 import { IPagination, QueryParams } from "@/lib/types.ts";
 import { notifications } from "@mantine/notifications";
@@ -28,6 +30,8 @@ import {
   IPublicWorkspace,
   IVersion,
   IWorkspace,
+  ILdapDirectoryUser,
+  IProvisionLdapMembers,
 } from "@/features/workspace/types/workspace.types.ts";
 import { IUser } from "@/features/user/types/user.types.ts";
 import { useTranslation } from "react-i18next";
@@ -167,6 +171,35 @@ export function useCreateInvitationMutation() {
       notifications.show({ message: t("Invitation sent") });
       queryClient.refetchQueries({
         queryKey: ["invitations"],
+      });
+    },
+    onError: (error) => {
+      const errorMessage = error["response"]?.data?.message;
+      notifications.show({ message: errorMessage, color: "red" });
+    },
+  });
+}
+
+export function useLdapDirectorySearchQuery(query: string) {
+  const normalizedQuery = query.trim();
+
+  return useQuery<{ items: ILdapDirectoryUser[] }, Error>({
+    queryKey: ["ldapDirectoryUsers", normalizedQuery],
+    queryFn: () => searchLdapDirectory({ query: normalizedQuery, limit: 20 }),
+    enabled: normalizedQuery.length >= 2,
+    staleTime: 0,
+  });
+}
+
+export function useProvisionLdapMembersMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<any, Error, IProvisionLdapMembers>({
+    mutationFn: (data) => provisionLdapMembers(data),
+    onSuccess: () => {
+      notifications.show({ message: "LDAP members added" });
+      queryClient.invalidateQueries({
+        queryKey: ["workspaceMembers"],
       });
     },
     onError: (error) => {

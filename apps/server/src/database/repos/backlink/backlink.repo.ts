@@ -72,6 +72,25 @@ export class BacklinkRepo {
       .execute();
   }
 
+  async findByPageId(
+    pageId: string,
+    workspaceId: string,
+    trx?: KyselyTransaction,
+  ): Promise<Backlink[]> {
+    const db = dbOrTx(this.db, trx);
+    return db
+      .selectFrom('backlinks')
+      .selectAll()
+      .where('workspaceId', '=', workspaceId)
+      .where((eb) =>
+        eb.or([
+          eb('sourcePageId', '=', pageId),
+          eb('targetPageId', '=', pageId),
+        ]),
+      )
+      .execute();
+  }
+
   async deleteBacklink(
     backlinkId: string,
     trx?: KyselyTransaction,

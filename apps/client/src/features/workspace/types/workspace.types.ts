@@ -71,6 +71,24 @@ export interface ICreateInvite {
   groupIds: string[];
 }
 
+export interface ILdapDirectoryUser {
+  username: string;
+  email: string;
+  displayName: string;
+  distinguishedName: string;
+  department?: string;
+  title?: string;
+  phone?: string;
+  company?: string;
+  groups: string[];
+}
+
+export interface IProvisionLdapMembers {
+  usernames: string[];
+  role: string;
+  groupIds: string[];
+}
+
 export interface IInvitation {
   id: string;
   role: string;

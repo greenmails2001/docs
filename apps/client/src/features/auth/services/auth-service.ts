@@ -52,3 +52,13 @@ export async function getCollabToken(): Promise<ICollabToken> {
   return req.data;
 }
 
+export async function ldapLogin(data: { username: string; password: string }): Promise<ILoginResponse> {
+  const response = await api.post<ILoginResponse>("/auth/ldap", data);
+  return response.data;
+}
+
+export async function getLdapStatus(): Promise<{ enabled: boolean }> {
+  const response = await api.post<{ enabled: boolean }>("/auth/ldap/status");
+  return response.data;
+}
+

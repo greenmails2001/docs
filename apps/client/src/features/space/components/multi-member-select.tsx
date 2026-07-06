@@ -37,11 +37,13 @@ const renderMultiSelectOption: MultiSelectProps["renderOption"] = ({
 export function MultiMemberSelect({ value, onChange }: MultiMemberSelectProps) {
   const { t } = useTranslation();
   const [searchValue, setSearchValue] = useState("");
-  const [debouncedQuery] = useDebouncedValue(searchValue, 500);
+  const [debouncedQuery] = useDebouncedValue(searchValue, 300);
   const { data: suggestion, isLoading } = useSearchSuggestionsQuery({
     query: debouncedQuery,
     includeUsers: true,
     includeGroups: true,
+    preload: true,
+    limit: 20,
   });
   const [data, setData] = useState([]);
 

@@ -73,6 +73,12 @@
     font-weight: 500;
 }
 
+/* Folder names: slightly bolder, dark color */
+.folderText {
+    font-weight: 600;
+    color: light-dark(var(--mantine-color-gray-8), var(--mantine-color-gray-2));
+}
+
 .arrow {
     display: flex;
 }

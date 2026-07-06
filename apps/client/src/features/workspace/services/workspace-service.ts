@@ -8,6 +8,8 @@ import {
   IPublicWorkspace,
   IInvitationLink,
   IVersion,
+  ILdapDirectoryUser,
+  IProvisionLdapMembers,
 } from "../types/workspace.types";
 import { IPagination, QueryParams } from "@/lib/types.ts";
 import { ISetupWorkspace } from "@/features/auth/types/auth.types.ts";
@@ -75,6 +77,19 @@ export async function getPendingInvitations(
 
 export async function createInvitation(data: ICreateInvite) {
   const req = await api.post("/workspace/invites/create", data);
+  return req.data;
+}
+
+export async function searchLdapDirectory(data: {
+  query: string;
+  limit?: number;
+}): Promise<{ items: ILdapDirectoryUser[] }> {
+  const req = await api.post("/auth/ldap/directory/search", data);
+  return req.data;
+}
+
+export async function provisionLdapMembers(data: IProvisionLdapMembers) {
+  const req = await api.post("/auth/ldap/directory/provision", data);
   return req.data;
 }
 

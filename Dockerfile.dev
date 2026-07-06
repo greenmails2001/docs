@@ -1,0 +1,29 @@
+FROM node:22-slim
+
+RUN npm install -g pnpm@10.4.0
+
+WORKDIR /app
+
+# Copy package files first for caching
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY patches/ ./patches/
+COPY apps/server/package.json ./apps/server/
+COPY apps/client/package.json ./apps/client/
+COPY packages/editor-ext/package.json ./packages/editor-ext/
+
+RUN pnpm install --frozen-lockfile
+
+# Copy source code
+COPY . .
+
+# Build everything: editor-ext + client + server
+RUN pnpm build
+
+# Create writable storage dir without walking the whole dependency tree.
+RUN mkdir -p /app/data/storage && chown node:node /app/data/storage
+
+EXPOSE 3000
+
+# Production start with auto-migrations
+# Hot-reload: rebuild via `docker exec docmost pnpm build` then restart
+CMD ["pnpm", "start"]

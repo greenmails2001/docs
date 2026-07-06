@@ -84,11 +84,12 @@ export function AppHeader() {
             />
           </Tooltip>
 
-          <Link to="/home" className={classes.brand} aria-label="Docmost">
+          {/* N9-CUSTOM: HBC-Doc branding on upstream's accessible brand link. */}
+          <Link to="/home" className={classes.brand} aria-label="HBC-Doc">
             <Box hiddenFrom="sm" className={classes.brandIcon}>
               <img
                 src="/icons/favicon-32x32.png"
-                alt="Docmost"
+                alt="HBC-Doc"
                 width={22}
                 height={22}
               />
@@ -99,7 +100,7 @@ export function AppHeader() {
               style={{ userSelect: "none" }}
               visibleFrom="sm"
             >
-              Docmost
+              HBC-Doc
             </Text>
           </Link>
 

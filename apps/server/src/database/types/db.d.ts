@@ -636,6 +636,30 @@ export interface UserSessions {
   createdAt: Generated<Timestamp>;
 }
 
+export interface PageAttributes {
+  id: Generated<string>;
+  pageId: string;
+  type: string;
+  name: string;
+  value: string | null;
+  isInheritable: Generated<boolean>;
+  position: string | null;
+  workspaceId: string;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+}
+
+export interface PageClones {
+  id: Generated<string>;
+  pageId: string;
+  parentPageId: string | null;
+  spaceId: string;
+  position: string | null;
+  workspaceId: string;
+  createdById: string | null;
+  createdAt: Generated<Timestamp>;
+}
+
 export interface DB {
   aiChats: AiChats;
   aiChatMessages: AiChatMessages;
@@ -659,6 +683,8 @@ export interface DB {
   pageAccess: PageAccess;
   pageTransclusionReferences: PageTransclusionReferences;
   pageTransclusions: PageTransclusions;
+  pageAttributes: PageAttributes;
+  pageClones: PageClones;
   pagePermissions: PagePermissions;
   pageHistory: PageHistory;
   pageLabels: PageLabels;

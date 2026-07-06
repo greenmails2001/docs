@@ -387,6 +387,14 @@ export class WorkspaceService {
         }
       }
 
+      if (typeof updateWorkspaceDto.restrictApiToAdmins !== 'undefined') {
+        if (!this.licenseCheckService.hasFeature(ws.licenseKey, Feature.API_KEYS, ws.plan)) {
+          throw new ForbiddenException(
+            'This feature requires a valid license',
+          );
+        }
+      }
+
       if (
         typeof updateWorkspaceDto.trashRetentionDays !== 'undefined' &&
         updateWorkspaceDto.trashRetentionDays !== ws.trashRetentionDays

@@ -18,6 +18,7 @@ import { SearchInput } from "@/components/common/search-input.tsx";
 import NoTableResults from "@/components/common/no-table-results.tsx";
 import { usePaginateAndSearch } from "@/hooks/use-paginate-and-search.tsx";
 import MemberActionMenu from "@/features/workspace/components/members/components/members-action-menu.tsx";
+import { HbcAdProfileCell } from "@/custom/hbc/docmost/members/hbc-ad-profile-cell.tsx";
 
 export default function WorkspaceMembersTable() {
   const { t } = useTranslation();
@@ -59,6 +60,7 @@ export default function WorkspaceMembersTable() {
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t("User")}</Table.Th>
+              <Table.Th>{t("AD profile")}</Table.Th>
               <Table.Th>{t("Status")}</Table.Th>
               <Table.Th>{t("Role")}</Table.Th>
               <Table.Th aria-label={t("Action")} />
@@ -84,6 +86,9 @@ export default function WorkspaceMembersTable() {
                         </Text>
                       </div>
                     </Group>
+                  </Table.Td>
+                  <Table.Td>
+                    <HbcAdProfileCell user={user} />
                   </Table.Td>
                   <Table.Td>
                     {user.deactivatedAt ? (
@@ -119,7 +124,7 @@ export default function WorkspaceMembersTable() {
                 </Table.Tr>
               ))
             ) : (
-              <NoTableResults colSpan={3} />
+              <NoTableResults colSpan={5} />
             )}
           </Table.Tbody>
         </Table>

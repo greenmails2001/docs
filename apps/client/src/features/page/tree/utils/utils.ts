@@ -1,8 +1,18 @@
 import { IPage } from "@/features/page/types/page.types.ts";
 import { SpaceTreeNode } from "@/features/page/tree/types.ts";
 
+/**
+ * Sort tree nodes: folders (hasChildren) first, then files.
+ * Within each group, sort by position (original DocMost order).
+ */
 export function sortPositionKeys(keys: any[]) {
   return keys.sort((a, b) => {
+    // Folders first (hasChildren or has loaded children)
+    const aIsFolder = a.hasChildren || (a.children && a.children.length > 0) ? 0 : 1;
+    const bIsFolder = b.hasChildren || (b.children && b.children.length > 0) ? 0 : 1;
+    if (aIsFolder !== bIsFolder) return aIsFolder - bIsFolder;
+
+    // Within same type, sort by position
     if (a.position < b.position) return -1;
     if (a.position > b.position) return 1;
     return 0;
@@ -181,7 +191,7 @@ export function appendNodeChildren(
 
       return {
         ...node,
-        children: merged,
+        children: sortPositionKeys(merged),
       };
     }
 

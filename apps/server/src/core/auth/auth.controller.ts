@@ -1,6 +1,8 @@
 import {
+  BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   HttpCode,
   HttpStatus,
   Inject,
@@ -16,7 +18,13 @@ import {
   AUTH_THROTTLER,
 } from '../../integrations/throttle/throttler-names';
 import { LoginDto } from './dto/login.dto';
+import { LdapLoginDto } from './dto/ldap-login.dto';
+import {
+  LdapDirectorySearchDto,
+  ProvisionLdapMembersDto,
+} from './dto/ldap-directory.dto';
 import { AuthService } from './services/auth.service';
+import { LdapService } from './services/ldap.service';
 import { SessionService } from '../session/session.service';
 import { SetupGuard } from './guards/setup.guard';
 import { EnvironmentService } from '../../integrations/environment/environment.service';
@@ -37,6 +45,12 @@ import {
   AUDIT_SERVICE,
   IAuditService,
 } from '../../integrations/audit/audit.service';
+import WorkspaceAbilityFactory from '../casl/abilities/workspace-ability.factory';
+import {
+  WorkspaceCaslAction,
+  WorkspaceCaslSubject,
+} from '../casl/interfaces/workspace-ability.type';
+import { UserRole } from '../../common/helpers/types/permission';
 
 @SkipThrottle({ [AI_CHAT_THROTTLER]: true })
 @UseGuards(ThrottlerGuard)
@@ -46,9 +60,11 @@ export class AuthController {
 
   constructor(
     private authService: AuthService,
+    private ldapService: LdapService,
     private sessionService: SessionService,
     private environmentService: EnvironmentService,
     private moduleRef: ModuleRef,
+    private workspaceAbility: WorkspaceAbilityFactory,
     @Inject(AUDIT_SERVICE) private readonly auditService: IAuditService,
   ) {}
 
@@ -102,6 +118,89 @@ export class AuthController {
 
     const authToken = await this.authService.login(loginInput, workspace.id);
     this.setAuthCookie(res, authToken);
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post('ldap')
+  async ldapLogin(
+    @AuthWorkspace() workspace: Workspace,
+    @Res({ passthrough: true }) res: FastifyReply,
+    @Body() dto: LdapLoginDto,
+  ) {
+    if (!this.ldapService.isEnabled) {
+      throw new BadRequestException('LDAP authentication is not enabled');
+    }
+
+    const authToken = await this.ldapService.login(dto, workspace.id);
+    this.setAuthCookie(res, authToken);
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post('ldap/status')
+  async ldapStatus() {
+    return { enabled: this.ldapService.isEnabled };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Post('ldap/directory/search')
+  async searchLdapDirectory(
+    @AuthUser() user: User,
+    @AuthWorkspace() workspace: Workspace,
+    @Body() dto: LdapDirectorySearchDto,
+  ) {
+    this.ensureCanManageMembers(user, workspace);
+    const items = await this.ldapService.searchDirectoryUsers(
+      dto.query,
+      dto.limit,
+    );
+    return { items };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Post('ldap/directory/provision')
+  async provisionLdapDirectoryMembers(
+    @AuthUser() user: User,
+    @AuthWorkspace() workspace: Workspace,
+    @Body() dto: ProvisionLdapMembersDto,
+  ) {
+    this.ensureCanManageMembers(user, workspace);
+    if (dto.role === UserRole.OWNER) {
+      throw new BadRequestException('LDAP members cannot be provisioned as owner');
+    }
+
+    const users = [];
+    for (const username of dto.usernames) {
+      const result = await this.ldapService.provisionDirectoryUser({
+        username,
+        workspaceId: workspace.id,
+        role: dto.role,
+        groupIds: dto.groupIds,
+      });
+
+      this.auditService.log({
+        event: result.created ? AuditEvent.USER_CREATED : AuditEvent.USER_UPDATED,
+        resourceType: AuditResource.USER,
+        resourceId: result.user.id,
+        changes: {
+          after: {
+            name: result.user.name,
+            email: result.user.email,
+            role: dto.role,
+          },
+        },
+        metadata: {
+          source: 'ldap_directory',
+          ldapUsername: result.ldapUser.username,
+          ldapDepartment: result.ldapUser.department,
+          ldapTitle: result.ldapUser.title,
+        },
+      });
+      users.push(result.user);
+    }
+
+    return { users };
   }
 
   @UseGuards(SetupGuard)
@@ -227,5 +326,14 @@ export class AuthController {
       expires: this.environmentService.getCookieExpiresIn(),
       secure: this.environmentService.isHttps(),
     });
+  }
+
+  private ensureCanManageMembers(user: User, workspace: Workspace) {
+    const ability = this.workspaceAbility.createForUser(user, workspace);
+    if (
+      ability.cannot(WorkspaceCaslAction.Manage, WorkspaceCaslSubject.Member)
+    ) {
+      throw new ForbiddenException();
+    }
   }
 }

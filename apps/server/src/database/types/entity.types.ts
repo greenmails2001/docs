@@ -14,6 +14,8 @@ import {
   PageAccess as _PageAccess,
   PageTransclusions,
   PageTransclusionReferences,
+  PageAttributes as _PageAttributes,
+  PageClones as _PageClones,
   PagePermissions as _PagePermissions,
   PageVerifications as _PageVerifications,
   PageVerifiers as _PageVerifiers,
@@ -256,3 +258,13 @@ export type UpdatableBaseRow = Updateable<Omit<BaseRows, 'id'>>;
 export type BaseView = Selectable<BaseViews>;
 export type InsertableBaseView = Insertable<BaseViews>;
 export type UpdatableBaseView = Updateable<Omit<BaseViews, 'id'>>;
+
+// Page Attribute
+export type PageAttribute = Selectable<_PageAttributes>;
+export type InsertablePageAttribute = Insertable<_PageAttributes>;
+export type UpdatablePageAttribute = Updateable<Omit<_PageAttributes, 'id'>>;
+
+// Page Clone
+export type PageClone = Selectable<_PageClones>;
+export type InsertablePageClone = Insertable<_PageClones>;
+export type UpdatablePageClone = Updateable<Omit<_PageClones, 'id'>>;

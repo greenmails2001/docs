@@ -10,7 +10,7 @@ declare global {
 }
 
 export function getAppName(): string {
-  return "Docmost";
+  return "HBC-Doc";
 }
 
 export function getAppUrl(): string {

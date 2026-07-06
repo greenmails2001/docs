@@ -47,6 +47,19 @@ export interface IUserSettings {
     "comment.created"?: boolean;
     "comment.resolved"?: boolean;
   };
+  identity?: {
+    provider?: string;
+    ldap?: {
+      username?: string;
+      distinguishedName?: string;
+      department?: string;
+      title?: string;
+      phone?: string;
+      company?: string;
+      groups?: string[];
+      syncedAt?: string;
+    };
+  };
 }
 
 export enum PageEditMode {

@@ -21,6 +21,8 @@ import { MigrationService } from '@docmost/db/services/migration.service';
 import { UserTokenRepo } from './repos/user-token/user-token.repo';
 import { UserSessionRepo } from '@docmost/db/repos/session/user-session.repo';
 import { BacklinkRepo } from '@docmost/db/repos/backlink/backlink.repo';
+import { PageAttributeRepo } from '@docmost/db/repos/page-attribute/page-attribute.repo';
+import { PageCloneRepo } from '@docmost/db/repos/page-clone/page-clone.repo';
 import { ShareRepo } from '@docmost/db/repos/share/share.repo';
 import { NotificationRepo } from '@docmost/db/repos/notification/notification.repo';
 import { WatcherRepo } from '@docmost/db/repos/watcher/watcher.repo';
@@ -87,6 +89,8 @@ import { normalizePostgresUrl } from '../common/helpers';
     UserTokenRepo,
     UserSessionRepo,
     BacklinkRepo,
+    PageAttributeRepo,
+    PageCloneRepo,
     ShareRepo,
     NotificationRepo,
     WatcherRepo,
@@ -112,6 +116,8 @@ import { normalizePostgresUrl } from '../common/helpers';
     UserTokenRepo,
     UserSessionRepo,
     BacklinkRepo,
+    PageAttributeRepo,
+    PageCloneRepo,
     ShareRepo,
     NotificationRepo,
     WatcherRepo,

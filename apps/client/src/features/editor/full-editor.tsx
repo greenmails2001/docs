@@ -14,6 +14,7 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { IconInfoCircle } from "@tabler/icons-react";
+import { ChildPagesPanel } from "@/features/editor/components/child-pages-panel";
 import { useAtom } from "jotai";
 import { userAtom } from "@/features/user/atoms/current-user-atom.ts";
 import { CustomAvatar } from "@/components/ui/custom-avatar.tsx";
@@ -116,6 +117,8 @@ export function FullEditor({
         canComment={canComment}
       />
       <EmptyPageGetStarted pageId={pageId} editable={editable} />
+      {/* N9-CUSTOM: HBC child-pages panel below the editor. */}
+      <ChildPagesPanel pageId={pageId} />
     </Container>
   );
 }

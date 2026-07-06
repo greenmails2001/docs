@@ -387,7 +387,53 @@ export class PageService {
       }
     }
 
+    // Append cloned pages that appear under this parent
+    const clonedItems = await this.getClonedChildPages(spaceId, pageId ?? null);
+    if (clonedItems.length > 0) {
+      result.items = [...result.items, ...clonedItems] as typeof result.items;
+    }
+
     return result;
+  }
+
+  /**
+   * Fetch pages that are cloned under the given parent via page_clones table.
+   * Returns them with isClone=true flag for UI differentiation.
+   */
+  private async getClonedChildPages(
+    spaceId: string,
+    parentPageId: string | null,
+  ): Promise<Array<Partial<Page> & { hasChildren: boolean; isClone: boolean; cloneId: string }>> {
+    let cloneQuery = this.db
+      .selectFrom('pageClones')
+      .innerJoin('pages', 'pages.id', 'pageClones.pageId')
+      .select([
+        'pages.id',
+        'pages.slugId',
+        'pages.title',
+        'pages.icon',
+        'pageClones.position',
+        'pages.parentPageId',
+        'pages.spaceId',
+        'pages.creatorId',
+        'pages.deletedAt',
+        'pageClones.id as cloneId',
+      ])
+      .select((eb) => this.pageRepo.withHasChildren(eb))
+      .where('pages.deletedAt', 'is', null)
+      .where('pageClones.spaceId', '=', spaceId);
+
+    if (parentPageId) {
+      cloneQuery = cloneQuery.where('pageClones.parentPageId', '=', parentPageId);
+    } else {
+      cloneQuery = cloneQuery.where('pageClones.parentPageId', 'is', null);
+    }
+
+    const clones = await cloneQuery.execute();
+    return clones.map((c: any) => ({
+      ...c,
+      isClone: true,
+    }));
   }
 
   async movePageToSpace(rootPage: Page, spaceId: string, userId: string) {
