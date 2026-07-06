@@ -115,6 +115,18 @@ inherits them.
 | 2 | `core/page-attribute/page-attribute.service.ts` graph traversal | Per-node access ignored | `validateCanView` each traversed page; skip + drop edges if denied |
 | 3 | `core/page-clone/page-clone.service.ts` `clonePage` | Missing write check on target space (when no parentPageId) | `validateCanEdit` on target space whenever targetSpaceId set |
 
+## v0.70.3 → v0.95.0 upgrade (rebase) — deferred re-apply
+
+The HBC layer was rebased onto upstream `v0.95.0`. All conflicts resolved
+preserving DIY. One customization was intentionally dropped to avoid a risky
+780-line merge and must be re-applied later (NOT DIY-enterprise-critical):
+
+- `apps/client/src/features/page/tree/components/space-tree.tsx` — took upstream
+  version wholesale. Lost: (1) HBC custom file-type node icons (cosmetic),
+  (2) the "Copy to space" context-menu entry that triggers page-clone. Page-clone
+  backend + `features/page/components/copy-page-modal.tsx` still exist; only the
+  tree-menu shortcut is absent. Re-add the menu item wired to CopyPageModal.
+
 ## Post-merge DIY verification gate
 
 After any upstream merge, before deploy:
